@@ -399,6 +399,24 @@ retryTig:
   while ((rid < _numReads) && ((_utgpos[rid].skipConsensus() == true) || _utgpos[rid].isLowQuality() == true))
     rid++;
 
+  // If none exists, accept a non-skipped low quality seed.
+  if (rid == _numReads) {
+    rid = 0;
+
+    if (showAlgorithm())
+       fprintf(stderr, "generateTemplateStitch()-- tig %u has no high quality seed reads, using low quality seed.\n", _tig->tigID());
+
+    while ((rid < _numReads) && _utgpos[rid].skipConsensus())
+      rid++;
+  }
+
+  // No seed is possible if every read is skipped.
+  if (rid == _numReads)
+    fprintf(stderr,
+            "generateTemplateStitch()-- tig %u has no non-skipped seed reads.\n",
+            _tig->tigID());
+  assert(rid < _numReads);
+
   abSequence  *seq      = getSequence(rid);
   char        *fragment = seq->getBases();
   uint32       readLen  = seq->length();
